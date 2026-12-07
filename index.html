@@ -176,7 +176,7 @@ function render(force){
  if(kz){document.getElementById('kzT').textContent=kz.n+' · live';document.getElementById('kzS').textContent=`${kz.t} · ends in ${fmtDur(until(t,kz.b%1440))}`}
  else{let best=null,bm=1e9;KZ.forEach(z=>{const m=until(t,z.a);if(m<bm){bm=m;best=z}});document.getElementById('kzT').textContent='Next: '+best.n;document.getElementById('kzS').textContent=fxo?`starts in ${fmtDur(bm)}`:'after the weekend'}
  // activity
- const lvl=!fxo?0:Math.min(5,fxOn.length===0?1:fxOn.length===1?2:3+(kz?1:0)+((inR(t,8*60,12*60))?1:0));
+ const lvl=!fxo?0:Math.min(5,(fxOn.length===0?1:fxOn.length===1?2:3)+(kz?1:0)+((fxOn.length>=2&&inR(t,8*60,12*60))?1:0));
  const names=['Closed','Very low','Low','Moderate','High','Peak'];
  document.getElementById('actT').textContent=names[lvl];
  document.querySelectorAll('#meter i').forEach((el,i)=>{el.style.background=i<lvl?(lvl>=4?'linear-gradient(90deg,#8BE3B9,#C9F2DC)':lvl>=3?'#D4A5E6':'#9E86E0'):'rgba(255,255,255,.07)'});

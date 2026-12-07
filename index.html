@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Session Pulse · Trading Journal pro</title>
+<style>
+@font-face{font-family:Unbounded;src:url(fonts/unbounded-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Schibsted Grotesk";src:url(fonts/schibsted-grotesk-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Schibsted Grotesk";src:url(fonts/schibsted-grotesk-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Martian Mono";src:url(fonts/martian-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Martian Mono";src:url(fonts/martian-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{--ink:#F3EDF5;--mute:#A79DAE;--dim:#6E6574;--plum:#D4A5E6;--lav:#9E86E0;--rose:#F2B8D8;--gain:#8BE3B9;--loss:#FF8577;--amber:#F5C36B;--line:rgba(255,255,255,.09)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent;color:var(--ink);font-family:"Schibsted Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:6px}
+.mono{font-family:"Martian Mono",ui-monospace,monospace}
+.card{position:relative;overflow:hidden;border-radius:22px;padding:20px 22px 18px;
+ background:radial-gradient(420px 260px at 92% 120%,rgba(212,165,230,.22),transparent 70%),radial-gradient(360px 220px at -5% -20%,rgba(158,134,224,.16),transparent 70%),linear-gradient(160deg,#221E26,#18161B 55%,#141216);
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.kick{display:inline-flex;align-items:center;gap:8px;font:500 10px "Martian Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--plum)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gain);box-shadow:0 0 10px var(--gain)}
+.dot.off{background:var(--dim);box-shadow:none}
+h1{font:500 22px/1.15 Unbounded,sans-serif;letter-spacing:-.02em;margin-top:8px}
+.state{font-size:13px;color:var(--mute);margin-top:5px}
+.state b{color:var(--ink);font-weight:500}
+.clocks{display:flex;gap:8px}
+.clk{padding:9px 13px;border-radius:14px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line);min-width:104px}
+.clk span{display:block;font:500 9px "Martian Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.clk b{display:block;font:500 19px "Martian Mono",monospace;letter-spacing:-.03em;margin-top:4px}
+.controls{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.seg{display:flex;gap:3px;padding:3px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line)}
+.seg button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;font:500 10px "Martian Mono",monospace;color:var(--mute)}
+.seg button.on{background:rgba(212,165,230,.2);color:var(--ink)}
+/* timeline */
+.tl{position:relative;margin-top:16px;padding:12px 0 0}
+.rows{position:relative}
+.row{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:10px;height:30px}
+.row .nm{font-size:12px;color:var(--mute);white-space:nowrap}
+.row .nm.on{color:var(--ink)}
+.track{position:relative;height:16px;border-radius:9px;background:rgba(255,255,255,.035)}
+.bar{position:absolute;top:0;height:100%;border-radius:9px;opacity:.38}
+.bar.on{opacity:1;box-shadow:0 0 14px currentColor}
+.axis{display:grid;grid-template-columns:84px 1fr;gap:10px;margin-top:4px}
+.ticks{position:relative;height:14px}
+.ticks span{position:absolute;transform:translateX(-50%);font:400 9px "Martian Mono",monospace;color:var(--dim)}
+.now{position:absolute;top:0;bottom:16px;width:2px;margin-left:-1px;background:linear-gradient(#F8E2F0,rgba(248,226,240,.2));border-radius:2px;pointer-events:none}
+.now:before{content:"";position:absolute;left:50%;top:-5px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#FBE4F1;box-shadow:0 0 12px #F2B8D8}
+/* chips */
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+.chip{padding:11px 12px;border-radius:14px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px var(--line)}
+.chip .h{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mute)}
+.chip .h i{width:7px;height:7px;border-radius:50%;flex:none}
+.chip .v{font:500 13px "Martian Mono",monospace;margin-top:7px;letter-spacing:-.02em}
+.chip .s{font-size:11px;color:var(--dim);margin-top:3px}
+.chip.on{background:rgba(139,227,185,.07);box-shadow:inset 0 0 0 1px rgba(139,227,185,.25)}
+.chip.on .h{color:var(--ink)}
+/* footer row */
+.foot{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:8px}
+.kz,.act{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px var(--line)}
+.lbl{font:500 9px "Martian Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.kz b{display:block;font:500 14px Unbounded,sans-serif;margin-top:7px;letter-spacing:-.01em}
+.kz span{display:block;font-size:12px;color:var(--mute);margin-top:4px}
+.meter{display:flex;gap:4px;margin-top:10px}
+.meter i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.07)}
+.act b{display:block;font:500 14px Unbounded,sans-serif;margin-top:7px}
+.note{margin-top:10px;font-size:10.5px;color:var(--dim);text-align:right}
+@media (max-width:620px){
+ body{padding:4px}.card{padding:16px 14px 14px;border-radius:18px}
+ h1{font-size:18px}.clocks{width:100%}.clk{flex:1;min-width:0}
+ .chips{grid-template-columns:repeat(2,1fr);gap:6px}.chip:last-child{grid-column:span 2}.chip{padding:9px 11px}
+ .foot{grid-template-columns:1fr 1fr;gap:6px}.kz span{font-size:11px}.kz b,.act b{font-size:12.5px}
+ .tl{margin-top:10px}.controls{margin-top:12px}
+ .row{grid-template-columns:62px 1fr}.axis{grid-template-columns:62px 1fr}.row .nm{font-size:11px}
+}
+</style>
+</head>
+<body>
+<div class="card" id="w">
+ <div class="top">
+  <div><div class="kick"><span class="dot" id="mdot"></span><span>Session Pulse</span></div>
+   <h1 id="headline">Market Sessions</h1><div class="state" id="state"></div></div>
+  <div class="clocks"><div class="clk"><span>New York</span><b id="nyc">--:--</b></div><div class="clk"><span>Your time</span><b id="loc">--:--</b></div></div>
+ </div>
+ <div class="controls">
+  <div class="seg" id="tzSeg"><button data-v="ny">NY time</button><button data-v="local">My time</button></div>
+  <div class="seg" id="hSeg"><button data-v="24">24h</button><button data-v="12">12h</button></div>
+ </div>
+ <div class="tl"><div class="rows" id="rows"></div><div class="axis"><div></div><div class="ticks" id="ticks"></div></div></div>
+ <div class="chips" id="chips"></div>
+ <div class="foot">
+  <div class="kz"><div class="lbl">Kill zone</div><b id="kzT">—</b><span id="kzS"></span></div>
+  <div class="act"><div class="lbl">Market activity</div><b id="actT">—</b><div class="meter" id="meter"><i></i><i></i><i></i><i></i><i></i></div></div>
+ </div>
+ <div class="note">Forex hours, New York time base · DST-aware · holidays not included</div>
+</div>
+<script>
+// Sessions in New York minutes-of-day [start,end); end<start wraps midnight
+const S=[
+ {k:'syd',n:'Sydney',c:'#9E86E0',a:17*60,b:2*60,fx:true},
+ {k:'tok',n:'Tokyo',c:'#F2A0C6',a:19*60,b:4*60,fx:true},
+ {k:'lon',n:'London',c:'#D4A5E6',a:3*60,b:12*60,fx:true},
+ {k:'ny',n:'New York',c:'#8BE3B9',a:8*60,b:17*60,fx:true},
+ {k:'nyse',n:'NYSE',c:'#F5C36B',a:9*60+30,b:16*60,fx:false}
+];
+const KZ=[
+ {n:'Asia kill zone',a:20*60,b:24*60,t:'Range forms · liquidity builds'},
+ {n:'London open',a:2*60,b:5*60,t:'Highest volatility of the London session'},
+ {n:'New York AM',a:7*60,b:10*60,t:'News + NY open · biggest moves of the day'},
+ {n:'London close',a:10*60,b:12*60,t:'Profit-taking · reversals common'},
+ {n:'NY PM',a:13*60+30,b:16*60,t:'Afternoon session into the cash close'}
+];
+const P=new URLSearchParams(location.search);
+const store={get(k){try{return localStorage.getItem('tjp_'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('tjp_'+k,v)}catch(e){}}};
+let TZ=P.get('tz')||store.get('tz')||'ny', HR=P.get('h')||store.get('h')||'24';
+const nyParts=d=>{const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour12:false,weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(d);const o={};f.forEach(p=>o[p.type]=p.value);return{wd:o.weekday,h:+o.hour%24,m:+o.minute,s:+o.second}};
+function nyOffsetMin(d){ // local minus NY, in minutes
+ const ny=nyParts(d);const nyMin=ny.h*60+ny.m;const loc=d.getHours()*60+d.getMinutes();let x=loc-nyMin;if(x>720)x-=1440;if(x<-720)x+=1440;return x}
+const inR=(t,a,b)=>a<b?(t>=a&&t<b):(t>=a||t<b);
+const until=(t,x)=>((x-t)%1440+1440)%1440;
+const fmtDur=m=>{m=Math.round(m);const h=Math.floor(m/60),mm=m%60;return h?`${h}h ${String(mm).padStart(2,'0')}m`:`${mm}m`};
+function fmtClock(h,m){if(HR==='12'){const ap=h<12?'AM':'PM';const hh=h%12||12;return `${hh}:${String(m).padStart(2,'0')} ${ap}`}return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`}
+function fmtTick(min){const h=Math.floor(((min%1440)+1440)%1440/60);if(HR==='12'){return (h%12||12)+(h<12?'a':'p')}return String(h).padStart(2,'0')}
+// weekend: forex closed Fri 17:00 NY -> Sun 17:00 NY
+function fxOpen(wd,t){if(wd==='Sat')return false;if(wd==='Fri'&&t>=17*60)return false;if(wd==='Sun'&&t<17*60)return false;return true}
+function stockOpenDay(wd){return !(wd==='Sat'||wd==='Sun')}
+function seg(id,val,cb){const el=document.getElementById(id);el.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===val);b.onclick=()=>{cb(b.dataset.v);render(true)}})}
+let built=false;
+function build(off){
+ const shift=TZ==='local'?off:0; // display origin: minutes added to NY time
+ const rows=document.getElementById('rows');
+ rows.innerHTML=S.map(s=>{const a=((s.a+shift)%1440+1440)%1440,b=((s.b+shift)%1440+1440)%1440;
+  const bars=a<b?[[a,b]]:[[a,1440],[0,b]];
+  return `<div class="row"><div class="nm" id="nm-${s.k}">${s.n}</div><div class="track">${bars.map(([x,y])=>`<div class="bar" data-k="${s.k}" style="left:${x/14.4}%;width:${(y-x)/14.4}%;background:${s.c};color:${s.c}"></div>`).join('')}</div></div>`}).join('')+'<div class="now" id="now"></div>';
+ const tk=document.getElementById('ticks');const st=innerWidth<620?6:3;let h="";for(let i=0;i<=24;i+=st){h+=`<span style="left:${i/24*100}%">${fmtTick(i*60)}</span>`}tk.innerHTML=h;
+}
+let lastKey='';
+function render(force){
+ seg('tzSeg',TZ,v=>{TZ=v;store.set('tz',v)});seg('hSeg',HR,v=>{HR=v;store.set('h',v)});
+ const d=new Date(),ny=nyParts(d),t=ny.h*60+ny.m+ny.s/60,off=nyOffsetMin(d);
+ const key=TZ+HR+off;if(force||key!==lastKey){build(off);lastKey=key}
+ document.getElementById('nyc').textContent=fmtClock(ny.h,ny.m);
+ document.getElementById('loc').textContent=fmtClock(d.getHours(),d.getMinutes());
+ // needle
+ const shift=TZ==='local'?off:0;const pos=(((t+shift)%1440)+1440)%1440;
+ const rowsEl=document.getElementById('rows');const track=rowsEl.querySelector('.track');
+ const rL=rowsEl.getBoundingClientRect().left,tL=track.getBoundingClientRect().left,tW=track.getBoundingClientRect().width;
+ const nw=document.getElementById('now');nw.style.left=(tL-rL+tW*pos/1440)+'px';
+ const fxo=fxOpen(ny.wd,Math.floor(t));
+ const openList=[];
+ const chips=S.map(s=>{
+  let on=inR(t,s.a,s.b);
+  if(s.fx&&!fxo)on=false; if(!s.fx&&!stockOpenDay(ny.wd))on=false;
+  if(on)openList.push(s.n);
+  document.querySelectorAll(`.bar[data-k="${s.k}"]`).forEach(b=>b.classList.toggle('on',on));
+  const nm=document.getElementById('nm-'+s.k);if(nm)nm.classList.toggle('on',on);
+  let sub;
+  if(on)sub=`closes in ${fmtDur(until(t,s.b))}`;
+  else if(s.fx&&!fxo){let m=0;const wdI=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(ny.wd);const toSun17=((7-wdI)%7)*1440+(17*60-t);m=toSun17<0?toSun17+7*1440:toSun17;m+=until(17*60,s.a);sub=`opens in ${fmtDur(m)}`}
+  else if(!s.fx&&!stockOpenDay(ny.wd)){const toMon=(ny.wd==='Sat'?2:1)*1440-t+s.a;sub=`opens in ${fmtDur(toMon)}`}
+  else sub=`opens in ${fmtDur(until(t,s.a))}`;
+  const a=fmtClock(Math.floor(((s.a+shift)%1440+1440)%1440/60),((s.a+shift)%60+60)%60),b=fmtClock(Math.floor(((s.b+shift)%1440+1440)%1440/60),((s.b+shift)%60+60)%60);
+  return `<div class="chip ${on?'on':''}"><div class="h"><i style="background:${s.c};${on?`box-shadow:0 0 8px ${s.c}`:''}"></i>${s.n}</div><div class="v">${on?'Open':'Closed'}</div><div class="s">${sub}</div><div class="s mono" style="font-size:9.5px;margin-top:5px">${a}–${b}</div></div>`}).join('');
+ document.getElementById('chips').innerHTML=chips;
+ const fxOn=openList.filter(n=>n!=='NYSE');
+ document.getElementById('mdot').classList.toggle('off',!fxo);
+ let head,state;
+ if(!fxo){head='Markets closed';state='Forex reopens Sunday 5:00 PM New York time with Sydney.'}
+ else if(fxOn.length>=2){head=fxOn.slice(-2).join(' × ')+' overlap';state=`<b>${fxOn.length} sessions open</b> · peak liquidity window`}
+ else if(fxOn.length===1){head=fxOn[0]+' session';state='<b>1 session open</b> · '+(fxOn[0]==='Sydney'?'quiet start of the day':'normal liquidity')}
+ else{head='Between sessions';state='Thin liquidity · spreads may widen'}
+ document.getElementById('headline').textContent=head;document.getElementById('state').innerHTML=state;
+ // kill zone
+ const kz=KZ.find(z=>inR(t,z.a,z.b%1440||1440)&&fxo);
+ if(kz){document.getElementById('kzT').textContent=kz.n+' · live';document.getElementById('kzS').textContent=`${kz.t} · ends in ${fmtDur(until(t,kz.b%1440))}`}
+ else{let best=null,bm=1e9;KZ.forEach(z=>{const m=until(t,z.a);if(m<bm){bm=m;best=z}});document.getElementById('kzT').textContent='Next: '+best.n;document.getElementById('kzS').textContent=fxo?`starts in ${fmtDur(bm)}`:'after the weekend'}
+ // activity
+ const lvl=!fxo?0:Math.min(5,fxOn.length===0?1:fxOn.length===1?2:3+(kz?1:0)+((inR(t,8*60,12*60))?1:0));
+ const names=['Closed','Very low','Low','Moderate','High','Peak'];
+ document.getElementById('actT').textContent=names[lvl];
+ document.querySelectorAll('#meter i').forEach((el,i)=>{el.style.background=i<lvl?(lvl>=4?'linear-gradient(90deg,#8BE3B9,#C9F2DC)':lvl>=3?'#D4A5E6':'#9E86E0'):'rgba(255,255,255,.07)'});
+}
+render(true);setInterval(render,1000);addEventListener('resize',()=>render(true));
+</script>
+</body>
+</html>

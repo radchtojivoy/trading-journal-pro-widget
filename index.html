@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Session Pulse · Trading Journal pro</title>
 <style>
@@ -12,12 +13,12 @@
 @font-face{font-family:"Martian Mono";src:url(fonts/martian-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
 :root{--ink:#F3EDF5;--mute:#A79DAE;--dim:#6E6574;--plum:#D4A5E6;--lav:#9E86E0;--rose:#F2B8D8;--gain:#8BE3B9;--loss:#FF8577;--amber:#F5C36B;--line:rgba(255,255,255,.09)}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:transparent;color:var(--ink);font-family:"Schibsted Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-body{padding:6px}
+html,body{background:#161419;color-scheme:dark;min-height:100%;color:var(--ink);font-family:"Schibsted Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:0;min-height:100vh}
 .mono{font-family:"Martian Mono",ui-monospace,monospace}
-.card{position:relative;overflow:hidden;border-radius:22px;padding:20px 22px 18px;
+.card{position:relative;overflow:hidden;border-radius:0;min-height:100vh;display:flex;flex-direction:column;padding:22px 24px 18px;
  background:radial-gradient(420px 260px at 92% 120%,rgba(212,165,230,.22),transparent 70%),radial-gradient(360px 220px at -5% -20%,rgba(158,134,224,.16),transparent 70%),linear-gradient(160deg,#221E26,#18161B 55%,#141216);
- box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+ }
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .kick{display:inline-flex;align-items:center;gap:8px;font:500 10px "Martian Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--plum)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--gain);box-shadow:0 0 10px var(--gain)}
@@ -65,9 +66,9 @@ h1{font:500 22px/1.15 Unbounded,sans-serif;letter-spacing:-.02em;margin-top:8px}
 .meter{display:flex;gap:4px;margin-top:10px}
 .meter i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.07)}
 .act b{display:block;font:500 14px Unbounded,sans-serif;margin-top:7px}
-.note{margin-top:10px;font-size:10.5px;color:var(--dim);text-align:right}
+.note{margin-top:auto;padding-top:10px;font-size:10.5px;color:var(--dim);text-align:right}
 @media (max-width:620px){
- body{padding:4px}.card{padding:16px 14px 14px;border-radius:18px}
+ .card{padding:16px 14px 14px}
  h1{font-size:18px}.clocks{width:100%}.clk{flex:1;min-width:0}
  .chips{grid-template-columns:repeat(2,1fr);gap:6px}.chip:last-child{grid-column:span 2}.chip{padding:9px 11px}
  .foot{grid-template-columns:1fr 1fr;gap:6px}.kz span{font-size:11px}.kz b,.act b{font-size:12.5px}
